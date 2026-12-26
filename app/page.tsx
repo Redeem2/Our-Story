@@ -10,6 +10,7 @@ import { GalleryView } from "../components/GalleryView";
 import { MobileMenu } from "../components/MobileMenu";
 import { RelationshipCounter } from "../components/RelationshipCounter";
 import { SiteHeader } from "../components/SiteHeader";
+import { LetterReaderModal } from "../components/LetterReaderModal";
 import { themeClass } from "../lib/data";
 import type { EventItem, LetterDraft, Memory, Section, ThemeName } from "../lib/types";
 
@@ -63,6 +64,7 @@ export default function Home() {
       {section === "design" && <DesignView activeEvent={activeEvent} onTheme={updateTheme} musicUrl={musicUrl} onMusicUrlChange={setMusicUrl}/>} 
     </section>
     {mode === "edit" && <motion.button className="edit-fab" initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }}><PenLine size={16}/> Edit mode is on</motion.button>}
+    {opened && activeEvent && <LetterReaderModal event={activeEvent} letter={letters[activeEvent.id] ?? blankLetter} editMode={mode === "edit"} onClose={() => setOpened(false)} onChange={updateLetter}/>} 
     {showChapterModal && <ChapterModal onClose={() => setShowChapterModal(false)} onCreate={createChapter}/>} 
     {showMemoryModal && <MemoryModal onClose={() => setShowMemoryModal(false)} onCreate={memory => { setMemories(current => [memory, ...current]); setShowMemoryModal(false); }}/>} 
   </main>;
