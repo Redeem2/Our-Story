@@ -21,4 +21,8 @@ export type Memory = {
   emoji: string;
   fileUrl?: string;
   mediaType?: "image" | "video";
+  storageUrl?: string;
+  thumbnailUrl?: string;
+  memoryDate?: string;
+  tags?: string[];
 };

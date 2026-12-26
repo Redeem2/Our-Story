@@ -56,6 +56,9 @@ create table if not exists media_items (
   created_at timestamptz not null default now()
 );
 
+alter table media_items add column if not exists storage_path text;
+alter table media_items add column if not exists metadata jsonb not null default '{}'::jsonb;
+
 alter table settings enable row level security;
 alter table events enable row level security;
 alter table letters enable row level security;
