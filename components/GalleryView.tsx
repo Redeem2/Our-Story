@@ -20,7 +20,8 @@ export function GalleryView({ memories, editMode, onBack, onAdd, onUpdate, onDel
 
 function MemoryArtwork({ memory }: { memory: Memory }) {
   const [failed, setFailed] = useState(false);
-  const source = memory.fileUrl?.startsWith("blob:") ? undefined : memory.fileUrl;
+  const candidate = memory.storageUrl || memory.fileUrl;
+  const source = candidate?.startsWith("blob:") ? undefined : candidate;
   if (!source || failed) return <span className="memory-placeholder"><span>{memory.title.trim().charAt(0).toUpperCase() || "♥"}</span><small>memory kept here</small></span>;
   if (memory.mediaType === "video") return <video src={source} controls aria-label={memory.title} onError={() => setFailed(true)}/>;
   return <img src={source} alt={memory.caption || memory.title} onError={() => setFailed(true)}/>;

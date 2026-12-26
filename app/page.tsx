@@ -36,7 +36,7 @@ export default function Home() {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (!saved) return;
       const parsed = JSON.parse(saved) as { events?: EventItem[]; memories?: Memory[]; letters?: Record<string, LetterDraft>; musicUrl?: string };
-      setEvents(parsed.events ?? []); setMemories((parsed.memories ?? []).map(memory => memory.fileUrl?.startsWith("blob:") ? { ...memory, fileUrl: undefined, storageUrl: undefined } : memory)); setLetters(parsed.letters ?? {}); setMusicUrl(parsed.musicUrl ?? process.env.NEXT_PUBLIC_AMBIENT_MUSIC_URL ?? "");
+      setEvents(parsed.events ?? []); setMemories((parsed.memories ?? []).map(memory => { const storedUrl = memory.storageUrl || memory.fileUrl; return storedUrl?.startsWith("blob:") ? { ...memory, fileUrl: undefined, storageUrl: undefined } : { ...memory, fileUrl: storedUrl, storageUrl: storedUrl }; })); setLetters(parsed.letters ?? {}); setMusicUrl(parsed.musicUrl ?? process.env.NEXT_PUBLIC_AMBIENT_MUSIC_URL ?? "");
       if (parsed.events?.[0]) setActiveEvent(parsed.events[0]);
     } catch { setStorageError("Your saved keepsakes could not be loaded. You can still create new ones."); }
   }, []);
