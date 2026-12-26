@@ -36,7 +36,7 @@ export default function Home() {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (!saved) return;
       const parsed = JSON.parse(saved) as { events?: EventItem[]; memories?: Memory[]; letters?: Record<string, LetterDraft>; musicUrl?: string };
-      setEvents(parsed.events ?? []); setMemories(parsed.memories ?? []); setLetters(parsed.letters ?? {}); setMusicUrl(parsed.musicUrl ?? process.env.NEXT_PUBLIC_AMBIENT_MUSIC_URL ?? "");
+      setEvents(parsed.events ?? []); setMemories((parsed.memories ?? []).map(memory => memory.fileUrl?.startsWith("blob:") ? { ...memory, fileUrl: undefined, storageUrl: undefined } : memory)); setLetters(parsed.letters ?? {}); setMusicUrl(parsed.musicUrl ?? process.env.NEXT_PUBLIC_AMBIENT_MUSIC_URL ?? "");
       if (parsed.events?.[0]) setActiveEvent(parsed.events[0]);
     } catch { setStorageError("Your saved keepsakes could not be loaded. You can still create new ones."); }
   }, []);
@@ -90,7 +90,7 @@ function ChapterModal({ onClose, onCreate }: { onClose: () => void; onCreate: (e
 
 function MemoryModal({ onClose, onCreate }: { onClose: () => void; onCreate: (memory: Memory) => void }) {
   const [title, setTitle] = useState(""); const [caption, setCaption] = useState(""); const [file, setFile] = useState<File | null>(null); const [error, setError] = useState("");
-  const submit = () => { if (!title.trim()) { setError("Please add a title for this memory."); return; } const fileUrl = file ? URL.createObjectURL(file) : undefined; onCreate({ id: crypto.randomUUID(), date: new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }), title: title.trim(), caption: caption.trim(), color: "rose", emoji: "♥", fileUrl, storageUrl: fileUrl, mediaType: file?.type.startsWith("video/") ? "video" : "image", tags: [] }); };
+  const submit = () => { if (!title.trim()) { setError("Please add a title for this memory."); return; } if (file && !["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm"].includes(file.type)) { setError("Please choose a JPG, PNG, WebP, MP4, or WebM file."); return; } if (file && file.size > 25 * 1024 * 1024) { setError("Please keep uploads under 25 MB."); return; } const fileUrl = file ? URL.createObjectURL(file) : undefined; onCreate({ id: crypto.randomUUID(), date: new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }), title: title.trim(), caption: caption.trim(), color: "rose", emoji: "♥", fileUrl, storageUrl: fileUrl, mediaType: file?.type.startsWith("video/") ? "video" : "image", tags: [] }); };
   return <ModalShell title="Keep a little moment." eyebrow="NEW MEMORY" onClose={onClose}><input autoFocus placeholder="Memory title" value={title} onChange={event => setTitle(event.target.value)}/><input placeholder="Caption (optional)" value={caption} onChange={event => setCaption(event.target.value)}/><label className="upload-field"><ImagePlus size={16}/><span>{file ? file.name : "Choose a photo or video"}</span><input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" onChange={event => setFile(event.target.files?.[0] ?? null)}/></label>{error && <p className="form-error">{error}</p>}<button className="primary-button" onClick={submit}>Save memory <ImagePlus size={15}/></button></ModalShell>;
 }
 
